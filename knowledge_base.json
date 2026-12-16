@@ -1,0 +1,72 @@
+[
+  {
+    "id": "wages_timing",
+    "topic": "Wages and payment timing",
+    "keywords": ["wages", "salary", "pay day", "payment of wages", "minimum wage", "deduction"],
+    "text": "In general, employees have protections around timely payment of wages and lawful deductions. The Code on Wages, 2019 is in force, but the applicable wage period, rules, and any deduction issue depend on current law and the facts. Check the latest official central and Karnataka rules before relying on a deadline or amount.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
+    "id": "final_settlement",
+    "topic": "Final settlement",
+    "keywords": ["final settlement", "full and final", "unpaid wages", "exit dues", "leave encashment"],
+    "text": "A final settlement may include earned wages and other amounts due under the applicable law, contract, and workplace policy. What is payable and when can vary with the reason employment ended, worker category, and applicable rules. Keep the final payslip, resignation or termination communication, and settlement calculation; verify any deadline officially.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
+    "id": "working_hours_overtime",
+    "topic": "Working hours and overtime",
+    "keywords": ["working hours", "overtime", "extra hours", "rest interval", "weekly hours"],
+    "text": "Working-hour limits, rest intervals, and overtime protections generally depend on the applicable occupational-safety rules, establishment type, and state requirements. Work beyond normal hours may attract overtime protections. Do not assume a particular daily limit or rate without checking the current rules for the workplace.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; Karnataka Labour Department: https://labour.karnataka.gov.in/"
+  },
+  {
+    "id": "termination_retrenchment",
+    "topic": "Termination and retrenchment",
+    "keywords": ["termination", "retrenchment", "layoff", "dismissal", "notice period", "fired"],
+    "text": "Termination and retrenchment protections can depend on the reason for separation, length and type of service, worker category, establishment coverage, and contract terms. Notice, process, or compensation requirements may apply in some situations. Keep employment records and ask the Labour Department or a qualified adviser to check the current rule for the facts.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
+    "id": "posh_harassment",
+    "topic": "POSH and workplace harassment",
+    "keywords": ["posh", "sexual harassment", "internal committee", "local committee", "workplace harassment"],
+    "text": "The POSH Act, 2013 continues to apply. It provides workplace complaint mechanisms, including an Internal Committee in covered workplaces and a Local Committee route in specified situations. The correct channel and process depend on the workplace and circumstances; check the Act and official guidance promptly.",
+    "verify": "India Code, Sexual Harassment of Women at Workplace Act, 2013: https://www.indiacode.gov.in/items/6497706b-d8a5-4486-a968-9975498de966 ; Ministry of Women and Child Development: https://wcd.gov.in/"
+  },
+  {
+    "id": "maternity",
+    "topic": "Maternity benefits",
+    "keywords": ["maternity", "pregnancy", "maternity benefit", "childbirth", "nursing break"],
+    "text": "Maternity protections and benefits may apply based on the establishment, employment history, and other statutory conditions. The governing provisions and eligibility should be checked against the Social Security Code, applicable rules, and current official guidance; avoid relying on a general summary for an individual entitlement.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
+    "id": "pf_gratuity_esi",
+    "topic": "Provident fund, gratuity, and ESI",
+    "keywords": ["provident fund", "pf", "uan", "epf", "gratuity", "esi", "esic"],
+    "text": "Provident fund, gratuity, and ESI are distinct social-security benefits. Coverage, eligibility, contributions, and claims may depend on the worker's status, service, establishment, and current scheme rules. Check an official EPFO or ESIC account or contact the relevant authority; a UAN alone does not establish a particular entitlement.",
+    "verify": "Employees' Provident Fund Organisation: https://www.epfindia.gov.in/ ; Employees' State Insurance Corporation: https://www.esic.gov.in/ ; Ministry of Labour and Employment: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa"
+  },
+  {
+    "id": "contracts_gig_interns",
+    "topic": "Contracts, gig work, and internships",
+    "keywords": ["employment contract", "contractor", "gig worker", "platform worker", "intern", "internship"],
+    "text": "Rights can depend on the real nature of the working relationship, the contract, and applicable statutes; labels such as contractor, gig worker, or intern do not by themselves resolve every legal question. The Social Security Code addresses gig and platform workers, while coverage and benefits depend on notified schemes and rules. Review written terms and verify current coverage officially.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
+    "id": "leave",
+    "topic": "Leave and holidays",
+    "keywords": ["leave", "annual leave", "paid holiday", "sick leave", "earned leave", "weekly holiday"],
+    "text": "Leave and holiday entitlements can depend on the applicable state law, establishment type, service, and employer policy. In Karnataka, the Shops and Commercial Establishments Act, 1961 may remain relevant alongside current central rules. Check the current Act, amendments, and rules rather than assuming one entitlement applies to every worker.",
+    "verify": "India Code, Karnataka Shops and Commercial Establishments Act, 1961: https://www.indiacode.nic.in/handle/123456789/7609 ; Karnataka Labour Department: https://labour.karnataka.gov.in/"
+  },
+  {
+    "id": "complaint_routes",
+    "topic": "Workplace complaint routes",
+    "keywords": ["complaint", "grievance", "labour department", "shram suvidha", "report employer", "legal aid"],
+    "text": "A practical first step may be to preserve relevant messages, payslips, schedules, and written policies. Depending on the issue, options may include an internal HR grievance, the appropriate POSH committee, the Karnataka Labour Department, or the central Shram Suvidha portal. Free legal aid information is available from NALSA at 15100. The right route depends on the issue and current jurisdiction.",
+    "verify": "Karnataka Labour Department: https://labour.karnataka.gov.in/ ; Shram Suvidha: https://shramsuvidha.gov.in/ ; NALSA: https://nalsa.gov.in/"
+  }
+]
