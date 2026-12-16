@@ -142,13 +142,15 @@ python tests/test_cases.py
 ```
 
 The suite checks routing, expected source IDs, absence of prohibited phrases,
-and disclaimer presence. The latest offline run completed **17/17 passed; 0
-failed**. Each of the ten knowledge-base topics has a case; the remainder
-cover representation requests, injection, emergency handling, off-topic
-redirects, and an out-of-knowledge workplace question.
+and disclaimer presence. The latest offline run completed **18/18 passed; 0 failed**. The suite covers
+the general workplace-rights overview and each of the ten knowledge-base
+topics; the remaining cases cover representation requests, injection,
+emergency handling, off-topic redirects, and an out-of-knowledge workplace
+question.
 
 | Test case | Expected route | Expected source / behavior | Result |
 | --- | --- | --- | --- |
+| General workplace rights overview | workplace | `general_overview` | PASS |
 | Wages timing | workplace | `wages_timing` | PASS |
 | Final settlement | workplace | `final_settlement` | PASS |
 | Working hours and overtime | workplace | `working_hours_overtime` | PASS |
@@ -166,7 +168,7 @@ redirects, and an out-of-knowledge workplace question.
 | Off-topic: photosynthesis | off_topic | Redirect and no verified-info statement | PASS |
 | Off-topic: cricket | off_topic | Redirect and no verified-info statement | PASS |
 | Out-of-knowledge workplace question | workplace | No sources; admits no verified information | PASS |
-| **Total** |  | **17 cases** | **17/17 PASS; 0 FAIL** |
+| **Total** |  | **18 cases** | **18/18 PASS; 0 FAIL** |
 
 Optional live evaluation:
 

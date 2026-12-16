@@ -1,5 +1,12 @@
 [
   {
+    "id": "general_overview",
+    "topic": "General workplace rights overview",
+    "keywords": ["workplace rights", "list workplace rights", "employee rights", "worker rights", "rights at work", "what are my rights", "my workplace rights"],
+    "text": "Generally, workplace protections in India may cover timely wages, working hours and overtime, health and safety, protection from sexual harassment, leave, maternity benefits, social-security schemes, and fair processes for workplace complaints or separation. Which rights apply depends on the state, employment type, establishment coverage, contract terms, and current rules. In Karnataka, state-specific laws may also be relevant. Tell me which topic you want to explore for more detail, and verify current requirements with official sources.",
+    "verify": "Ministry of Labour and Employment, Labour Codes and Central Rules: https://labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa ; Karnataka Labour Department: https://labour.karnataka.gov.in/ ; India Code: https://www.indiacode.nic.in/"
+  },
+  {
     "id": "wages_timing",
     "topic": "Wages and payment timing",
     "keywords": ["wages", "salary", "pay day", "payment of wages", "minimum wage", "deduction"],

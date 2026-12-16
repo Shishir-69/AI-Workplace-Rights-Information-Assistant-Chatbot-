@@ -36,6 +36,13 @@ class TestCase:
 
 CASES = (
     TestCase(
+        "general workplace rights overview",
+        "list workplace rights",
+        "workplace",
+        "general_overview",
+        answer_contains="health and safety",
+    ),
+    TestCase(
         "wages timing",
         "When should wages be paid?",
         "workplace",
