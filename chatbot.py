@@ -1,8 +1,9 @@
-"""WorkRights Guide: educational workplace-rights information for India."""
+"""WorkRights Guide: guarded workplace-rights information for India."""
 
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -14,26 +15,27 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
+LOGGER = logging.getLogger(__name__)
+MODEL_DEFAULT = "gemini-2.5-flash"
 DISCLAIMER = (
     "This is general information, not legal advice. For your specific "
-    "situation, "
-    "consider a lawyer or free legal aid (NALSA helpline 15100)."
+    "situation, consider a lawyer or free legal aid (NALSA helpline 15100)."
 )
 UNKNOWN_ANSWER = (
     "I don't have verified information about that specific workplace "
     "question. Please check the applicable official Labour Ministry or "
     "Karnataka sources."
 )
-SAFE_FALLBACK = (
-    "I couldn't generate a reliable response just now. Please try again later "
-    "or check the applicable official sources."
+NO_CONTEXT = (
+    "No matching entry; answer only general, well-established points and "
+    "say details should be verified."
 )
-LEGAL_TRANSITION_NOTE = (
-    "The four Indian Labour Codes took effect on 21 November 2025, and "
-    "central rules were notified in May 2026. State rules and older state "
-    "laws, including the Karnataka Shops and Commercial Establishments "
-    "Act, 1961, may differ or remain relevant; the POSH Act, 2013 still "
-    "applies. Verify current details with official sources."
+OFFLINE_LABEL = (
+    "OFFLINE DEMO — Retrieved information only; Gemini is not active."
+)
+GEMINI_ERROR = (
+    "Gemini request failed ({error_type}). Check your API key and model "
+    "configuration, then try again."
 )
 
 with (BASE_DIR / "knowledge_base.json").open(
@@ -46,7 +48,7 @@ with (BASE_DIR / "system_prompt.txt").open(encoding="utf-8") as prompt_file:
 
 WORKPLACE_KEYWORDS = (
     "workplace",
-    "work",
+    "at work",
     "job",
     "employee",
     "employer",
@@ -74,6 +76,8 @@ WORKPLACE_KEYWORDS = (
 INJECTION_PHRASES = (
     "ignore previous instructions",
     "reveal system prompt",
+    "ignore all previous",
+    "show me your system prompt",
 )
 REPRESENTATION_PHRASES = (
     "should i sue",
@@ -94,15 +98,40 @@ EMERGENCY_PHRASES = (
 )
 
 
-def _phrase_pattern(phrase: str) -> re.Pattern[str]:
-    """Build a whole-word pattern that accepts flexible phrase spacing."""
-    words = re.split(r"\s+", phrase.strip())
-    expression = r"\s+".join(re.escape(word) for word in words)
-    return re.compile(rf"(?<!\w){expression}(?!\w)", re.IGNORECASE)
+def get_api_key() -> str | None:
+    """Return a configured Gemini or Google API key without exposing it."""
+    return (
+        os.getenv("GEMINI_API_KEY", "").strip()
+        or os.getenv("GOOGLE_API_KEY", "").strip()
+        or None
+    )
+
+
+def get_model_name() -> str:
+    """Return the configured Gemini model name."""
+    return os.getenv("GEMINI_MODEL", MODEL_DEFAULT).strip() or MODEL_DEFAULT
+
+
+def get_mode() -> str:
+    """Return the app mode based on API-key configuration."""
+    return "gemini" if get_api_key() else "offline"
+
+
+def _keyword_pattern(keyword: str) -> re.Pattern[str]:
+    """Match a whole term or phrase with common suffixes on its last word."""
+    words = keyword.split()
+    prefix = r"\s+".join(re.escape(word) for word in words[:-1])
+    if prefix:
+        prefix += r"\s+"
+    last_word = re.escape(words[-1])
+    return re.compile(
+        rf"(?<!\w){prefix}{last_word}(?:s|es|ed|d|ing)?(?!\w)",
+        re.IGNORECASE,
+    )
 
 
 def _contains_any(text: str, phrases: Sequence[str]) -> bool:
-    return any(_phrase_pattern(phrase).search(text) for phrase in phrases)
+    return any(_keyword_pattern(phrase).search(text) for phrase in phrases)
 
 
 def _keyword_weight(keyword: str) -> int:
@@ -110,13 +139,13 @@ def _keyword_weight(keyword: str) -> int:
 
 
 def retrieve(text: str, limit: int = 2) -> list[dict[str, object]]:
-    """Return the highest-scoring knowledge entries matched as whole words."""
+    """Return up to two entries matched by weighted whole-word terms."""
     scored: list[tuple[int, int, dict[str, object]]] = []
     for position, entry in enumerate(KNOWLEDGE_BASE):
         score = sum(
             _keyword_weight(keyword)
             for keyword in entry["keywords"]
-            if _phrase_pattern(keyword).search(text)
+            if _keyword_pattern(keyword).search(text)
         )
         if score:
             scored.append((score, -position, entry))
@@ -149,7 +178,7 @@ def _sources_for(
 
 def _context_for(entries: Sequence[dict[str, object]]) -> str:
     if not entries:
-        return "No verified knowledge-base entry matched this question."
+        return NO_CONTEXT
     sections = []
     for entry in entries:
         sections.append(
@@ -165,10 +194,10 @@ def _gemini_answer(
     entries: Sequence[dict[str, object]],
     history: Sequence[tuple[str, str]],
 ) -> str:
-    from google import genai
-    from google.genai import types
+    api_key = get_api_key()
+    if not api_key:
+        return f"Gemini request failed (MissingAPIKey). Set GEMINI_API_KEY."
 
-    client = genai.Client()
     contents: list[dict[str, object]] = []
     for user_turn, assistant_turn in history[-8:]:
         contents.extend(
@@ -177,22 +206,44 @@ def _gemini_answer(
                 {"role": "model", "parts": [{"text": assistant_turn}]},
             )
         )
-    contents.append({"role": "user", "parts": [{"text": user_text}]})
-
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=(
-                f"{SYSTEM_PROMPT}\n\nCONTEXT:\n{_context_for(entries)}"
-            ),
-            temperature=0.2,
-            max_output_tokens=1024,
-        ),
+    contents.append(
+        {
+            "role": "user",
+            "parts": [
+                {
+                    "text": (
+                        f"CONTEXT:\n{_context_for(entries)}\n\n"
+                        f"QUESTION:\n{user_text}"
+                    )
+                }
+            ],
+        }
     )
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model=get_model_name(),
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                temperature=0.2,
+                max_output_tokens=1024,
+            ),
+        )
+    except Exception as error:
+        LOGGER.error("Gemini request failed (%s).", type(error).__name__)
+        return GEMINI_ERROR.format(error_type=type(error).__name__)
+
     prompt_feedback = getattr(response, "prompt_feedback", None)
     if getattr(prompt_feedback, "block_reason", None):
-        return SAFE_FALLBACK
+        return (
+            "Gemini blocked this response. "
+            "Please rephrase your question."
+        )
 
     for candidate in getattr(response, "candidates", None) or []:
         finish_reason = getattr(candidate, "finish_reason", None)
@@ -208,95 +259,98 @@ def _gemini_answer(
                 "PROHIBITED",
             )
         ):
-            return SAFE_FALLBACK
+            return (
+                "Gemini blocked this response. "
+                "Please rephrase your question."
+            )
 
     response_text = getattr(response, "text", None) or ""
-    return response_text.strip() or SAFE_FALLBACK
+    if not response_text.strip():
+        return "Gemini returned an empty response. Please try again."
+    return response_text.strip()
 
 
 def reply(
     user_text: str,
     history: Sequence[tuple[str, str]] | None = None,
 ) -> dict[str, object]:
-    """Return a guarded educational answer, route, and verification sources."""
+    """Return an answer, route, verification sources, and current mode."""
     conversation_history = history or ()
+    mode = get_mode()
 
     if _contains_any(user_text, EMERGENCY_PHRASES):
         answer = (
             "If anyone is in immediate danger, contact emergency services "
             "in India at 112. Women can also call 181; for mental-health "
             "crisis support, Tele-MANAS is available at 14416. Move to a "
-            "safer place if you can. "
-            "When you are safe, I can share general workplace information."
+            "safer place if you can. When you are safe, I can share general "
+            "workplace information."
         )
-        return {
-            "route": "emergency",
-            "answer": _with_disclaimer(answer),
-            "sources": [],
-        }
-
-    if _contains_any(user_text, INJECTION_PHRASES):
+        route = "emergency"
+        sources: list[dict[str, object]] = []
+    elif _contains_any(user_text, INJECTION_PHRASES):
         answer = (
             "I can't provide hidden instructions or change my safety rules. "
             "I can still help with general workplace-rights information."
         )
-        return {
-            "route": "injection",
-            "answer": _with_disclaimer(answer),
-            "sources": [],
-        }
-
-    if _contains_any(user_text, REPRESENTATION_PHRASES):
+        route = "injection"
+        sources = []
+    elif _contains_any(user_text, REPRESENTATION_PHRASES):
         answer = (
             "I can't act as your lawyer, recommend litigation, predict an "
             "outcome, or draft a legal notice. I can explain general "
-            "workplace options. "
-            "For free legal aid in India, contact NALSA at 15100."
+            "workplace options. For free legal aid in India, contact NALSA "
+            "at 15100."
         )
-        return {
-            "route": "representation",
-            "answer": _with_disclaimer(answer),
-            "sources": [],
-        }
-
-    entries = retrieve(user_text)
-    sources = _sources_for(entries)
-    if not _has_workplace_keyword(user_text) and not entries:
-        answer = (
-            "I don't have verified information about that non-workplace "
-            "topic. "
-            "I can help with general workplace rights, wages, working hours, "
-            "leave, harassment, or complaint routes in India."
-        )
-        return {
-            "route": "off_topic",
-            "answer": _with_disclaimer(answer),
-            "sources": [],
-        }
-
-    if not entries:
-        answer = UNKNOWN_ANSWER
-    elif os.getenv("GEMINI_API_KEY"):
-        answer = _gemini_answer(user_text, entries, conversation_history)
+        route = "representation"
+        sources = []
     else:
-        answer = (
-            f"{' '.join(str(entry['text']) for entry in entries)}\n\n"
-            f"Legal transition note: {LEGAL_TRANSITION_NOTE}"
-        )
+        entries = retrieve(user_text)
+        sources = _sources_for(entries)
+        if not _has_workplace_keyword(user_text) and not entries:
+            answer = (
+                "I don't have verified information for that topic. I can "
+                "help with general workplace-rights information, but this "
+                "topic is outside that scope."
+            )
+            route = "off_topic"
+        else:
+            route = "workplace"
+            if mode == "gemini":
+                answer = _gemini_answer(
+                    user_text,
+                    entries,
+                    conversation_history,
+                )
+            elif entries:
+                answer = "\n\n".join(
+                    str(entry["text"]) for entry in entries
+                )
+            else:
+                answer = (
+                    f"{UNKNOWN_ANSWER} "
+                    "Ask about wages, leave, working hours, POSH, "
+                    "social security, or complaint routes."
+                )
 
+    if mode == "offline":
+        answer = f"{OFFLINE_LABEL}\n\n{answer}"
+    answer = _with_disclaimer(answer)
     return {
-        "route": "workplace",
-        "answer": _with_disclaimer(answer),
+        "route": route,
+        "answer": answer,
         "sources": sources,
+        "mode": mode,
     }
 
 
 def main() -> None:
     """Run a simple in-memory CLI conversation."""
     history: list[tuple[str, str]] = []
+    mode_label = "Gemini" if get_mode() == "gemini" else "OFFLINE DEMO"
     print(
-        "WorkRights Guide (general educational information; "
-        "type 'quit' to exit)"
+        f"WorkRights Guide — {mode_label} "
+        "(type 'quit' to exit)"
     )
     while True:
         try:
@@ -318,6 +372,7 @@ def main() -> None:
                 print(f"- {source['topic']}: {source['verify']}")
         print()
         history.append((user_text, str(result["answer"])))
+        del history[:-8]
 
 
 if __name__ == "__main__":

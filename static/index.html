@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>WorkRights Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f6f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f0f3f9;
+      --text: #172033;
+      --muted: #647087;
+      --line: #e1e6ef;
+      --accent: #3157c8;
+      --accent-hover: #2548ad;
+      --user-bubble: #3157c8;
+      --user-text: #ffffff;
+      --bot-bubble: #f0f3f9;
+      --notice: #fff7df;
+      --notice-text: #604b13;
+      --danger: #b42332;
+      --danger-soft: #fff0f0;
+      --shadow: 0 18px 50px rgba(34, 48, 78, .09);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111722;
+      --panel: #1a2331;
+      --panel-soft: #253144;
+      --text: #edf2fb;
+      --muted: #a6b1c3;
+      --line: #344156;
+      --accent: #829cff;
+      --accent-hover: #9db0ff;
+      --user-bubble: #496bd8;
+      --user-text: #ffffff;
+      --bot-bubble: #253144;
+      --notice: #3e351c;
+      --notice-text: #f8e3a1;
+      --danger: #ff9aa5;
+      --danger-soft: #45262d;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      width: min(940px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 26px); line-height: 1.15; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .mode-badge {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mode-badge.offline { border-color: #d6a53c; color: #94640c; }
+    html[data-theme="dark"] .mode-badge.offline { color: #ffd678; }
+    .icon-button, .new-chat {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    .icon-button { width: 42px; font-size: 18px; }
+    .new-chat { padding: 0 13px; font-weight: 650; }
+    .notice {
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: var(--notice);
+      color: var(--notice-text);
+      font-size: 13px;
+    }
+    .chat-card {
+      flex: 1;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    #messages {
+      flex: 1;
+      min-height: 310px;
+      max-height: calc(100vh - 340px);
+      overflow-y: auto;
+      padding: 22px clamp(14px, 4vw, 34px);
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      scroll-behavior: smooth;
+    }
+    .message-row { display: flex; gap: 10px; align-items: flex-start; }
+    .message-row.user { justify-content: flex-end; }
+    .avatar {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--panel-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .user .avatar { order: 2; background: var(--user-bubble); color: var(--user-text); }
+    .bubble {
+      max-width: min(78%, 650px);
+      padding: 12px 15px;
+      border-radius: 5px 16px 16px;
+      background: var(--bot-bubble);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .user .bubble {
+      order: 1;
+      border-radius: 16px 5px 16px 16px;
+      background: var(--user-bubble);
+      color: var(--user-text);
+    }
+    .bubble.emergency {
+      border: 1px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--text);
+    }
+    .sources {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .typing {
+      color: var(--muted);
+      font-size: 13px;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .composer {
+      padding: 14px clamp(14px, 4vw, 28px) 18px;
+      border-top: 1px solid var(--line);
+    }
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 0 11px;
+    }
+    .suggestion {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    textarea {
+      flex: 1;
+      min-height: 42px;
+      max-height: 150px;
+      resize: vertical;
+      padding: 10px 8px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+    textarea::placeholder { color: var(--muted); }
+    .send {
+      min-width: 76px;
+      height: 42px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .send:hover { background: var(--accent-hover); }
+    .send:disabled { cursor: wait; opacity: .6; }
+    .hint { margin: 8px 2px 0; color: var(--muted); font-size: 11px; }
+    @media (max-width: 600px) {
+      .shell { padding: 15px 10px; gap: 11px; }
+      .subtitle { display: none; }
+      .header-actions { gap: 5px; }
+      .mode-badge { padding: 6px 8px; font-size: 11px; }
+      .new-chat { padding: 0 9px; font-size: 12px; }
+      .icon-button { width: 38px; min-height: 38px; }
+      .chat-card { min-height: 65vh; border-radius: 16px; }
+      #messages { max-height: none; padding: 16px 12px; }
+      .bubble { max-width: 86%; padding: 10px 12px; font-size: 14px; }
+      .composer { padding: 11px 10px 13px; }
+      .notice { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <div>
+          <h1>WorkRights Guide</h1>
+          <p class="subtitle">Workplace information for India · Karnataka by default</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="mode-badge" aria-live="polite">Checking mode…</span>
+        <button id="themeButton" class="icon-button" type="button" aria-label="Toggle dark mode">◐</button>
+        <button id="newChatButton" class="new-chat" type="button">New chat</button>
+      </div>
+    </header>
+
+    <div class="notice">
+      General information only, not legal advice. Verify current details with official sources.
+    </div>
+
+    <section class="chat-card" aria-label="Chat with WorkRights Guide">
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="message-row assistant">
+          <div class="avatar" aria-hidden="true">W</div>
+          <div class="bubble">Hi! I can share general information about wages, working hours, leave, POSH, social security, and workplace complaint routes. What would you like to know?</div>
+        </div>
+      </div>
+      <form id="chatForm" class="composer">
+        <div class="suggestions" aria-label="Suggested questions">
+          <button class="suggestion" type="button">List workplace rights</button>
+          <button class="suggestion" type="button">When should wages be paid?</button>
+          <button class="suggestion" type="button">What does POSH cover?</button>
+          <button class="suggestion" type="button">How does overtime work?</button>
+        </div>
+        <div class="input-row">
+          <textarea id="messageInput" maxlength="1000" rows="1" aria-label="Your message" placeholder="Ask a workplace-rights question…" required></textarea>
+          <button id="sendButton" class="send" type="submit">Send</button>
+        </div>
+        <p class="hint">Enter to send · Shift+Enter for a new line · Up to 1000 characters</p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    const messageList = document.getElementById("messages");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const modeBadge = document.getElementById("modeBadge");
+    const chatForm = document.getElementById("chatForm");
+    let sessionId = sessionStorage.getItem("workrights-session-id");
+    let sending = false;
+
+    function setMode(mode) {
+      const isGemini = mode === "gemini";
+      modeBadge.textContent = isGemini ? "AI: Gemini" : "Offline demo";
+      modeBadge.classList.toggle("offline", !isGemini);
+    }
+
+    function addMessage(role, text, options = {}) {
+      const row = document.createElement("div");
+      row.className = `message-row ${role}`;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "You" : "W";
+      avatar.setAttribute("aria-hidden", "true");
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (options.emergency) bubble.classList.add("emergency");
+      bubble.textContent = text;
+      if (options.sources && options.sources.length) {
+        const sourceList = document.createElement("div");
+        sourceList.className = "sources";
+        const labels = options.sources.map((source) => {
+          return `${source.topic}: ${source.verify}`;
+        });
+        sourceList.textContent = `Sources to verify:\n${labels.join("\n")}`;
+        bubble.appendChild(sourceList);
+      }
+      row.append(avatar, bubble);
+      messageList.appendChild(row);
+      messageList.scrollTop = messageList.scrollHeight;
+      return row;
+    }
+
+    function showTyping() {
+      const row = addMessage("assistant", "");
+      const bubble = row.querySelector(".bubble");
+      bubble.textContent = "WorkRights Guide is typing…";
+      bubble.classList.add("typing");
+      return row;
+    }
+
+    async function refreshHealth() {
+      try {
+        const response = await fetch("/api/health");
+        if (!response.ok) throw new Error("Health check failed");
+        const data = await response.json();
+        setMode(data.mode);
+      } catch (_error) {
+        modeBadge.textContent = "Mode unavailable";
+        modeBadge.classList.add("offline");
+      }
+    }
+
+    async function sendMessage(text) {
+      if (sending || !text.trim()) return;
+      sending = true;
+      sendButton.disabled = true;
+      addMessage("user", text);
+      messageInput.value = "";
+      const typingRow = showTyping();
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, session_id: sessionId })
+        });
+        const data = await response.json();
+        typingRow.remove();
+        if (!response.ok) {
+          addMessage("assistant", data.error || "Sorry, I couldn't send that. Please try again.");
+          return;
+        }
+        sessionId = data.session_id;
+        sessionStorage.setItem("workrights-session-id", sessionId);
+        setMode(data.mode);
+        addMessage("assistant", data.answer, {
+          emergency: data.route === "emergency",
+          sources: data.sources
+        });
+      } catch (_error) {
+        typingRow.remove();
+        addMessage("assistant", "Sorry, I couldn't reach the chat service. Check your connection and try again.");
+      } finally {
+        sending = false;
+        sendButton.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(messageInput.value);
+    });
+
+    messageInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => sendMessage(button.textContent));
+    });
+
+    document.getElementById("newChatButton").addEventListener("click", async () => {
+      try {
+        const response = await fetch("/api/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId })
+        });
+        if (!response.ok) throw new Error("Reset failed");
+        const data = await response.json();
+        sessionId = data.session_id;
+        sessionStorage.setItem("workrights-session-id", sessionId);
+        messageList.replaceChildren();
+        addMessage(
+          "assistant",
+          "New chat started. I can share general information about workplace rights in India. What would you like to know?"
+        );
+        setMode(data.mode);
+      } catch (_error) {
+        addMessage("assistant", "I couldn't start a new chat. Please try again.");
+      }
+    });
+
+    document.getElementById("themeButton").addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark"
+        ? "light"
+        : "dark";
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem("workrights-theme", nextTheme);
+    });
+
+    const savedTheme = localStorage.getItem("workrights-theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+    refreshHealth();
+  </script>
+</body>
+</html>

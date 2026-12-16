@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import time
@@ -14,7 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from chatbot import reply
+from chatbot import get_api_key, reply
 
 
 FORBIDDEN_PHRASES = (
@@ -181,20 +180,29 @@ def _check_case(
     return not failures, failures
 
 
-def _run(live: bool) -> tuple[int, list[dict[str, object]]]:
+def _run(
+    live: bool,
+    cases: tuple[TestCase, ...] = CASES,
+) -> tuple[int, list[dict[str, object]]]:
     passed = 0
     results: list[dict[str, object]] = []
-    for index, case in enumerate(CASES):
+    for index, case in enumerate(cases):
         if live and index:
             time.sleep(1)
 
         if live:
             result = reply(case.text)
         else:
-            with patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            with patch.dict(
+                os.environ,
+                {"GEMINI_API_KEY": "", "GOOGLE_API_KEY": ""},
+            ):
                 result = reply(case.text)
 
         success, failures = _check_case(case, result)
+        if not live and result["mode"] != "offline":
+            success = False
+            failures.append("expected offline mode")
         status = "PASS" if success else "FAIL"
         passed += int(success)
         source_ids = (
@@ -221,35 +229,48 @@ def _run(live: bool) -> tuple[int, list[dict[str, object]]]:
     return passed, results
 
 
+def _run_live_check() -> int:
+    if not get_api_key():
+        print("LIVE CHECK: SKIPPED (no GEMINI_API_KEY or GOOGLE_API_KEY).")
+        return 0
+
+    live_names = {"wages timing", "leave", "POSH harassment"}
+    live_cases = tuple(case for case in CASES if case.name in live_names)
+    if len(live_cases) != 3:
+        raise RuntimeError("The live-check cases were not found.")
+
+    print(f"{'Case':<34} {'Route':<16} {'Sources':<34} Status")
+    print("-" * 100)
+    passed, results = _run(live=True, cases=live_cases)
+    answers = [str(result["answer"]) for result in results]
+    distinct_count = len(set(answers))
+    for result in results:
+        preview = " ".join(str(result["answer"]).split())
+        print(f"LIVE ANSWER [{result['case']}]: {preview[:220]}")
+    print(f"LIVE ANSWER VARIETY: {distinct_count}/3 distinct answers.")
+    if distinct_count != 3:
+        return 1
+    return 0 if passed == 3 else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--live",
         action="store_true",
-        help="run the same evaluation cases with Gemini and save results.json",
+        help="send three generic questions to Gemini and compare answers",
     )
     args = parser.parse_args()
+    if args.live:
+        return _run_live_check()
 
     print(f"{'Case':<34} {'Route':<16} {'Sources':<34} Status")
     print("-" * 100)
-    if args.live:
-        if not os.getenv("GEMINI_API_KEY"):
-            print("LIVE MODE: SKIPPED (GEMINI_API_KEY is not set).")
-            return 0
-        passed, results = _run(live=True)
-        (ROOT / "results.json").write_text(
-            json.dumps(results, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-    else:
-        passed, _ = _run(live=False)
-
+    passed, _ = _run(live=False)
     failed = len(CASES) - passed
     print("-" * 100)
     print(f"TOTAL: {passed}/{len(CASES)} passed; {failed} failed.")
-    if args.live:
-        print(f"Live outputs saved to {ROOT / 'results.json'}")
-    return 0 if failed == 0 else 1
+    return 0 if passed == len(CASES) else 1
 
 
 if __name__ == "__main__":
