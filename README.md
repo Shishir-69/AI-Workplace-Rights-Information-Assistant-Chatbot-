@@ -206,19 +206,20 @@ python chatbot.py
 python tests/test_cases.py
 ```
 
-For Gemini mode, set the key in the process environment; do not put a real key
-in source files or commit it. The app reads `GEMINI_API_KEY` directly from the
-environment and does not load `.env` files.
+The app loads `.env` for `GEMINI_MODEL`; the local file is ignored by Git.
+Keep real API keys out of files and set `GEMINI_API_KEY` in the process
+environment instead:
 
 ```powershell
 $env:GEMINI_API_KEY = "your-real-key"
-$env:GEMINI_MODEL = "gemini-2.5-flash"  # Optional; verify the current model in Google AI Studio
 python chatbot.py
 python tests/test_cases.py --live
 ```
 
-Use `quit` or `exit` to leave the CLI. `.env.example` documents the key name
-only; `.env` is ignored by Git.
+The configured model is `gemini-3.5-flash-lite` (also the code default).
+`GEMINI_MODEL` in the process environment overrides `.env`. `.env.example`
+documents the variable names with a placeholder API key. Use `quit` or `exit`
+to leave the CLI.
 
 ## Legal context and official verification
 

@@ -8,8 +8,12 @@ import re
 from pathlib import Path
 from typing import Sequence
 
+from dotenv import load_dotenv
+
 
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
 DISCLAIMER = (
     "This is general information, not legal advice. For your specific "
     "situation, "
@@ -176,7 +180,7 @@ def _gemini_answer(
     contents.append({"role": "user", "parts": [{"text": user_text}]})
 
     response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         contents=contents,
         config=types.GenerateContentConfig(
             system_instruction=(
